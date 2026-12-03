@@ -1,0 +1,64 @@
+{
+  "manifest_version": 3,
+  "name": "Aura Connector",
+  "version": "0.1.0",
+  "description": "Передаёт трек и звук из веб-плееров в приложение Aura на этом компьютере.",
+  "permissions": [
+    "tabCapture",
+    "offscreen",
+    "alarms"
+  ],
+  "background": {
+    "service_worker": "background.js"
+  },
+  "action": {
+    "default_title": "Aura: нажми на вкладке с музыкой, чтобы рамка двигалась в такт",
+    "default_icon": {
+      "16": "icons/icon16.png",
+      "32": "icons/icon32.png",
+      "48": "icons/icon48.png",
+      "128": "icons/icon128.png"
+    }
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "https://open.spotify.com/*",
+        "https://music.youtube.com/*",
+        "https://www.youtube.com/*",
+        "https://soundcloud.com/*",
+        "https://music.apple.com/*",
+        "https://beta.music.apple.com/*",
+        "https://music.amazon.com/*",
+        "https://www.deezer.com/*"
+      ],
+      "js": [
+        "inject.js"
+      ],
+      "run_at": "document_start",
+      "world": "MAIN"
+    },
+    {
+      "matches": [
+        "https://open.spotify.com/*",
+        "https://music.youtube.com/*",
+        "https://www.youtube.com/*",
+        "https://soundcloud.com/*",
+        "https://music.apple.com/*",
+        "https://beta.music.apple.com/*",
+        "https://music.amazon.com/*",
+        "https://www.deezer.com/*"
+      ],
+      "js": [
+        "content.js"
+      ],
+      "run_at": "document_start"
+    }
+  ],
+  "icons": {
+    "16": "icons/icon16.png",
+    "32": "icons/icon32.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  }
+}

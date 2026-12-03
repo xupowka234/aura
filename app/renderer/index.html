@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>Aura</title>
+<link rel="icon" href="icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@200..700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div id="cover"></div>
+  <div id="ytwrap"><div id="yt"></div></div>
+  <!-- чёткость клипа: лёгкое повышение резкости (матрица 3×3) -->
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <filter id="sharpen" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB">
+      <feConvolveMatrix id="sharpk" order="3" preserveAlpha="true" kernelMatrix="0 0 0 0 1 0 0 0 0"/>
+    </filter>
+  </svg>
+  <div id="shade"></div>
+  <!-- подложка: на светлых клипах мягко размывает и приглушает фон за часами и текстом -->
+  <div id="topdim"></div>
+  <div id="backdrop"></div>
+
+  <!-- часы сверху -->
+  <div id="top">
+    <div id="date"></div>
+    <div id="clock">--:--</div>
+  </div>
+
+  <!-- текст песни: отдельный блок под часами -->
+  <div id="lyrics"></div>
+  <div id="lnote" class="hidden">текст без таймингов — показываю примерно</div>
+  <div id="sleepind" class="glass hidden" title="Таймер сна — нажми, чтобы выключить"></div>
+
+  <!-- «Продолжить» слева -->
+  <aside id="playlist" class="hidden">
+    <div class="plhead">Недавно играло <span class="chev">⌄</span></div>
+    <div id="plitems"></div>
+  </aside>
+
+  <!-- карусель обложек -->
+  <div id="carousel"><div id="cards"></div></div>
+
+  <!-- плеер -->
+  <div id="player" class="glass">
+    <button id="srcbtn" class="srcbtn" title="Площадка (P)"></button>
+    <div class="ctrls">
+      <button id="prev" title="Назад"></button>
+      <button id="play" title="Пауза / играть (пробел)"></button>
+      <button id="next" title="Дальше"></button>
+    </div>
+    <img id="art" alt="">
+    <div class="meta">
+      <div id="title">Ничего не играет</div>
+      <div id="artist">Выбери площадку слева</div>
+      <div class="prog"><span id="tcur">0:00</span><div id="bar"><div id="fill"></div></div><span id="tdur">0:00</span></div>
+    </div>
+    <div class="tools">
+      <button id="bSearch" title="Поиск (/)"></button>
+      <button id="bLyr" title="Текст песни (L)"></button>
+      <button id="bVid" title="Другой клип (V)"></button>
+      <button id="bClock" title="Часы (C)"></button>
+      <button id="bMini" title="Мини-режим (M)"></button>
+    </div>
+  </div>
+
+  <!-- поиск -->
+  <div id="search" class="glass hidden">
+    <div id="sres">
+      <div class="shead" id="sTracksHead">Треки</div>
+      <div class="srow" id="sTracks"></div>
+      <div class="shead" id="sArtistsHead">Исполнители</div>
+      <div class="srow" id="sArtists"></div>
+      <div id="sEmpty"></div>
+    </div>
+    <div class="sbar">
+      <span class="sico"></span>
+      <input id="sInput" type="text" placeholder="Песня или исполнитель" autocomplete="off" spellcheck="false">
+      <span id="sWhere"></span>
+    </div>
+  </div>
+
+  <!-- меню площадок -->
+  <div id="srcmenu" class="glass hidden"></div>
+
+  <!-- панели -->
+  <div id="settings" class="glass panel side hidden"><div class="ph-title">Настройки</div><div id="setbody"></div></div>
+  <div id="stats" class="glass panel center hidden"><div class="ph-title">Статистика</div><div id="statbody"></div></div>
+  <div id="clips" class="glass panel bottom hidden"><div class="ph-title">Клипы для этой песни <small>клик — включить, ✕ — больше не показывать</small></div><div id="clipgrid"></div></div>
+  <div id="notice" class="glass hidden"></div>
+
+  <div id="hint" class="glass hidden"></div>
+  <div id="chip" class="glass hidden"></div>
+  <div id="toast"></div>
+
+  <div id="winbtns">
+    <button id="bSet" title="Настройки (S)">⚙︎</button>
+    <button id="bHelp" title="Подсказки (H)">?</button>
+    <button id="bHide" title="Свернуть (Esc)">—</button>
+    <button id="bQuit" title="Закрыть">✕</button>
+  </div>
+  <div id="help" class="glass hidden">
+    <b>Горячие клавиши</b><br>
+    <kbd>Пробел</kbd> пауза / играть<br>
+    <kbd>/</kbd> или <kbd>Cmd/Ctrl + F</kbd> поиск песни<br>
+    <kbd>P</kbd> площадка · <kbd>S</kbd> настройки · <kbd>I</kbd> статистика<br>
+    <kbd>F</kbd> стиль рамки · <kbd>G</kbd> цвет подсветки<br>
+    <kbd>V</kbd> другой клип · <kbd>Shift + V</kbd> выбрать клип картинками<br>
+    <kbd>←</kbd> <kbd>→</kbd> сдвинуть клип на 1 с (с <kbd>Shift</kbd> — на 5 с)<br>
+    <kbd>[</kbd> <kbd>]</kbd> текст позже / раньше на 0,5 с<br>
+    <kbd>L</kbd> текст · <kbd>C</kbd> часы · <kbd>B</kbd> список слева<br>
+    <kbd>M</kbd> мини-режим · <kbd>T</kbd> таймер сна · <kbd>K</kbd> карточка для сторис<br>
+    <kbd>Esc</kbd> свернуть<br>
+    <kbd>Ctrl/Cmd + =</kbd> <kbd>−</kbd> <kbd>0</kbd> масштаб интерфейса<br>
+    <kbd>Ctrl/Cmd + Shift + A</kbd> показать / свернуть откуда угодно<br>
+    <kbd>Ctrl + Alt + Пробел / ← / →</kbd> пауза и треки откуда угодно
+  </div>
+
+  <canvas id="glow"></canvas>
+  <script src="config.js"></script>
+  <script src="renderer.js"></script>
+  <script src="lyrics.js"></script>
+  <script src="audio.js"></script>
+  <script src="extras.js"></script>
+</body>
+</html>

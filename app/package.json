@@ -1,0 +1,88 @@
+{
+  "name": "aura",
+  "productName": "Aura",
+  "version": "0.4.0",
+  "description": "Клип на фоне, светящаяся рамка в такт музыке и текст песни",
+  "main": "main.js",
+  "author": "xupowka234",
+  "license": "MIT",
+  "scripts": {
+    "start": "electron .",
+    "dist": "electron-builder",
+    "dist:win": "electron-builder --win",
+    "dist:mac": "electron-builder --mac",
+    "postinstall": "node scripts/fix-electron.js"
+  },
+  "dependencies": {
+    "ws": "^8.18.0"
+  },
+  "devDependencies": {
+    "electron": "^37.0.0",
+    "electron-builder": "^25.1.8"
+  },
+  "allowScripts": {
+    "electron": true
+  },
+  "build": {
+    "appId": "app.aura.visualizer",
+    "productName": "Aura",
+    "files": [
+      "main.js",
+      "spotify-mac.js",
+      "windows-media.js",
+      "preload.js",
+      "server.js",
+      "renderer/**/*",
+      "package.json"
+    ],
+    "directories": {
+      "output": "dist"
+    },
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "icon": "build/icon.png",
+      "signAndEditExecutable": false
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "Aura"
+    },
+    "mac": {
+      "target": [
+        {
+          "target": "dmg",
+          "arch": [
+            "arm64",
+            "x64"
+          ]
+        }
+      ],
+      "category": "public.app-category.music",
+      "identity": null,
+      "icon": "build/icon.png",
+      "extendInfo": {
+        "NSAppleEventsUsageDescription": "Aura читает, какой трек играет в Spotify, и управляет паузой и треками.",
+        "NSAudioCaptureUsageDescription": "Aura слушает звук системы, чтобы рамка двигалась в такт музыке.",
+        "LSApplicationCategoryType": "public.app-category.music"
+      }
+    },
+    "dmg": {
+      "title": "Aura"
+    },
+    "afterPack": "scripts/adhoc-sign.js"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/xupowka234/aura.git"
+  }
+}
