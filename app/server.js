@@ -248,6 +248,33 @@ function createServer({ rendererDir, cacheFile, log = console.log }) {
     });
   }
 
+  // Обложка по названию: Deezer (открытый каталог). Нужна, когда плеер не отдал
+  // обложку (Windows, некоторые сайты) или отдал огромной картинкой в тексте.
+  cache.covers = cache.covers || {};
+  async function findCover(rawArtist, rawTitle) {
+    const { artist, cleanTitle } = normalize(rawArtist, rawTitle);
+    const key = `${artist}|${cleanTitle}`.toLowerCase();
+    if (!cleanTitle) return '';
+    if (key in cache.covers) return cache.covers[key];
+    return once('c:' + key, async () => {
+      const sq = (s) => String(s || '').toLowerCase().replace(/[^\p{L}\p{N}]/gu, '');
+      const A = sq(artist.split(/,|&| feat\.? | ft\.? /i)[0]);
+      const pick = (list) => {
+        const ok = list.filter((x) => !A || sq(x.artist && x.artist.name).includes(A) || A.includes(sq(x.artist && x.artist.name)));
+        const x = ok[0] || null;
+        return x && x.album ? (x.album.cover_xl || x.album.cover_big || x.album.cover_medium || '') : '';
+      };
+      let url = '';
+      try {
+        const q1 = encodeURIComponent(`artist:"${artist}" track:"${cleanTitle}"`);
+        url = pick((await deezer(`/search?limit=10&q=${q1}`)).data || []);
+        if (!url) url = pick((await deezer(`/search?limit=10&q=${encodeURIComponent(`${artist} ${cleanTitle}`)}`)).data || []);
+      } catch { return ''; } // сеть упала — не запоминаем, попробуем позже
+      cache.covers[key] = url; save();
+      return url;
+    });
+  }
+
   async function getLyrics(rawArtist, rawTitle, album, duration) {
     const { artist, title, cleanTitle } = normalize(rawArtist, rawTitle);
     const key = `${artist}|${cleanTitle}`.toLowerCase();
@@ -307,6 +334,7 @@ function createServer({ rendererDir, cacheFile, log = console.log }) {
         if (/^[\w-]{11}$/.test(id)) { cache.bad[id] = Number(q.get('code')) || 1; save(); }
         return json(res, { ok: true });
       }
+      if (url.pathname === '/api/cover') return json(res, { url: await findCover(q.get('artist') || '', q.get('title') || '') });
       if (url.pathname === '/api/search') {
         const term = (q.get('q') || '').trim().slice(0, 200);
         return json(res, term ? await searchCatalog(term) : { tracks: [], artists: [] });
@@ -420,6 +448,7 @@ function createServer({ rendererDir, cacheFile, log = console.log }) {
   return {
     // состояние из приложения Spotify (не из браузера)
     pushState: (msg) => setState('app', msg),
+    findCover: (artist, title) => findCover(artist, title).catch(() => ''),
     onCommand: (fn) => cmdHandlers.push(fn),
     getPlatform: () => platform,
     listen: () => new Promise((resolve, reject) => {

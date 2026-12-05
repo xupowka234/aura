@@ -86,8 +86,14 @@ function startWindowsBridge(server, log = console.log) {
           continue;
         }
         const key = `${m.artist}|${m.title}`;
-        if (key !== lastKey) { lastKey = key; lastArt = ''; }
-        if (m.artwork) lastArt = m.artwork;
+        if (key !== lastKey) {
+          lastKey = key; lastArt = '';
+          // обложку из системной панели заменяем на ссылку из каталога: она чётче,
+          // легче и сохраняется в «Недавно играло»
+          const k = key;
+          if (server.findCover) server.findCover(m.artist || '', m.title).then((u) => { if (u && k === lastKey) lastArt = u; });
+        }
+        if (m.artwork && !/^https?:/.test(lastArt)) lastArt = m.artwork;
         active = true;
         server.pushState({
           type: 'state', source: /spotify/i.test(m.app || '') ? 'spotify-app' : 'system',

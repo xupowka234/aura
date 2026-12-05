@@ -130,6 +130,14 @@ function onTrackChange(m) {
   $('#player').classList.remove('idle');
   S.lyrics = null; S.lt = null; S.lyricIdx = -2; setLine(-1); $('#lnote').classList.add('hidden'); document.body.classList.remove('haslyrics');
   if (m.artwork) loadArt(m.artwork);
+  // нет обложки (или она огромной картинкой в тексте) — ищем по названию
+  if (!m.artwork || m.artwork.startsWith('data:')) {
+    fetchCover(m.artist, m.title).then((u) => {
+      if (!u || token !== S.token) return;
+      const had = S.track.artwork && !S.track.artwork.startsWith('data:') ? S.track.artwork : '';
+      if (!had) { S.track.artwork = u; loadArt(u); remember(S.track); }
+    });
+  }
   S.carIdx = -1; // центр карусели — на новый трек
   remember(S.track);
   renderCarousel(); peekCarousel();
@@ -421,7 +429,28 @@ function playItem(it) {
   toast(`Открываю «${it.title}» в Chrome`);
 }
 
+// обложки по названию (для Windows и сайтов без обложки) + дозаполнение истории
+const coverTried = new Set();
+async function fetchCover(artist, title) {
+  try { return (await (await fetch('/api/cover?' + new URLSearchParams({ artist: artist || '', title: title || '' }))).json()).url || ''; } catch { return ''; }
+}
+let coverBusy = false;
+async function fillCovers() {
+  if (coverBusy) return;
+  coverBusy = true;
+  let changed = false;
+  for (const it of hist.slice(0, 20)) {
+    if ((it.artwork && !it.artwork.startsWith('data:')) || coverTried.has(it.key)) continue;
+    coverTried.add(it.key);
+    const u = await fetchCover(it.artist, it.title);
+    if (u) { it.artwork = u; changed = true; }
+  }
+  coverBusy = false;
+  if (changed) { store.set(HIST, hist); renderLists(); }
+}
+
 function renderLists() {
+  setTimeout(fillCovers, 300);
   // список слева: самое свежее сверху, текущий трек подсвечен
   const list = hist.slice(0, 12);
   $('#playlist').classList.toggle('hidden', !list.length);
